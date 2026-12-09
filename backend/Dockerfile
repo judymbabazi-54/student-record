@@ -16,12 +16,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # ---- Python dependencies ----
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# ---- Copy project ----
-COPY . .
+# ---- Copy backend project ----
+COPY backend/ .
 
 # ---- Create non-root user ----
 RUN useradd -m appuser && chown -R appuser:appuser /app
@@ -30,5 +30,5 @@ USER appuser
 # ---- Expose port ----
 EXPOSE 5000
 
-# ---- Run with gunicorn (production) ----
+# ---- Run with gunicorn ----
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "3", "--timeout", "120", "app:app"]
